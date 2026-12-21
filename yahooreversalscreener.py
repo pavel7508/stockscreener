@@ -50,7 +50,7 @@ count = ceil(result["total"]/result["count"])
 all_results = []
 
 for i in range(0, count + 1):
-    offset= i * 250
+    offset = i * 250
     result = yf.screen(query, size=250,offset = offset)
     all_results.extend(result["quotes"])
 
@@ -103,6 +103,7 @@ def selection_reversal_ticker(df1):
 
             })
     return selected_tickers
+
 selected_tickers = selection_reversal_ticker(df)
 selected_df = pd.DataFrame(selected_tickers)
 #print(selected_df)

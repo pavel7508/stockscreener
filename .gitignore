@@ -1,0 +1,22 @@
+venv/
+.idea/
+.idea_backup/
+__pycache__/
+*.pyc
+completeindicators.py
+cvicny.py
+stocks.db
+tradejournal.py
+trading_journal.csv
+tradingsignal.py
+ticker.csv
+test_ohlcv.pkl
+legacy_frontend.py
+# DuckDB
+*.db
+*.db.wal
+
+# Local secrets
+.env
+.streamlit/secrets.toml
+

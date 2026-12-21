@@ -10,12 +10,17 @@ def growth(ticker, previous=1):
     tickerg = yf.Ticker(ticker)
     finance = tickerg.quarterly_income_stmt
 
-    revenue_diff_percent = round(((finance.loc['Total Revenue'][0]-finance.loc['Total Revenue'][previous])/finance.loc['Total Revenue'][previous]*100), 2)
-    return revenue_diff_percent
+    print(finance.index)
+    if "Operating Revenue" in finance.index:
+        revenue_diff_percent = round(((finance.loc['Operating Revenue'][0]-finance.loc['Operating Revenue'][previous])/finance.loc['Operating Revenue'][previous]*100), 2)
+        return revenue_diff_percent
+    return None
 
 def get_signal(revenue_growth):
+    if revenue_growth is None:
+        s = signal[3]
 
-    if revenue_growth > 3:
+    elif revenue_growth > 3:
         s = signal[0]
     elif revenue_growth < -3:
         s = signal[1]
@@ -27,14 +32,14 @@ def get_signal(revenue_growth):
     return s
 
 def get_margin(sliced_ticker):
-    gross_margin = round(sliced_ticker.loc['Gross Profit']/sliced_ticker.loc['Total Revenue']*100, 2)
-    operating_margin = round(sliced_ticker.loc['Operating Income']/sliced_ticker.loc['Total Revenue']*100, 2)
-    net_margin = round(sliced_ticker.loc['Net Income']/sliced_ticker.loc['Total Revenue']*100, 2)
+    gross_margin = round(sliced_ticker.reindex('Gross Profit')/sliced_ticker.reindex('Operating Revenue')*100, 2)
+    operating_margin = round(sliced_ticker.reindex('Operating Income')/sliced_ticker.reindex('Operating Revenue')*100, 2)
+    net_margin = round(sliced_ticker.reindex('Net Income')/sliced_ticker.reindex('Operating Revenue')*100, 2)
     sliced_ticker.loc['Gross Margin'] = gross_margin
     sliced_ticker.loc["Operating Margin"] = operating_margin
     sliced_ticker.loc['Net Margin'] = net_margin
     nove_poradi=[0, 1, 7, 2, 8, 3, 4, 5, 9, 6]
-    sliced_ticker = sliced_ticker.iloc[nove_poradi]
+    sliced_ticker = sliced_ticker.reindex(nove_poradi)
     return sliced_ticker
 
 def get_balance_sheet(ticker):
@@ -54,8 +59,10 @@ def get_format_table(ticker):
             return f"{x / 1000000000:.2f} B"
         elif abs(x) > 1000000:
             return f"{x / 1000000:.2f} M"
-        else:
+        elif abs(x) > 1000:
             return f"{x / 1000:.2f} K"
+        else:
+            return f"{x:.2f}"
 
     def f(row):
         if row.name in index_margin:
